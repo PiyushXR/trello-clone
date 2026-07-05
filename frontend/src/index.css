@@ -1,0 +1,95 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    @apply scroll-smooth;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    @apply font-display text-ink-800;
+  }
+
+  /* Visible keyboard focus everywhere, respecting accessibility */
+  :focus-visible {
+    @apply outline-none ring-2 ring-amber-400 ring-offset-2 ring-offset-paper-100;
+  }
+
+  ::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  ::-webkit-scrollbar-thumb {
+    @apply bg-ink-200 rounded-full;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    @apply bg-ink-300;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.001ms !important;
+      transition-duration: 0.001ms !important;
+    }
+  }
+}
+
+@layer components {
+  /* The "index card" signature treatment used on board & task cards */
+  .index-card {
+    @apply relative bg-paper-50 border border-paper-300 rounded-xl shadow-card
+      transition-all duration-150 ease-out;
+  }
+  .index-card:hover {
+    @apply shadow-card-hover -translate-y-0.5 border-paper-400;
+  }
+
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 rounded-lg font-medium
+      transition-colors duration-150 disabled:opacity-50 disabled:cursor-not-allowed
+      focus-visible:outline-none;
+  }
+  .btn-primary {
+    @apply btn bg-ink-700 text-paper-50 hover:bg-ink-600 px-4 py-2 text-sm;
+  }
+  .btn-accent {
+    @apply btn bg-amber-400 text-ink-800 hover:bg-amber-500 px-4 py-2 text-sm;
+  }
+  .btn-secondary {
+    @apply btn bg-paper-100 text-ink-700 border border-paper-300 hover:bg-paper-200 px-4 py-2 text-sm;
+  }
+  .btn-danger {
+    @apply btn bg-coral-500 text-paper-50 hover:bg-coral-600 px-4 py-2 text-sm;
+  }
+  .btn-ghost {
+    @apply btn text-ink-500 hover:bg-ink-50 px-3 py-1.5 text-sm;
+  }
+  .btn-icon {
+    @apply btn h-9 w-9 text-ink-500 hover:bg-ink-50 hover:text-ink-700;
+  }
+
+  .input-field {
+    @apply w-full rounded-lg border border-paper-300 bg-paper-50 px-3 py-2 text-sm
+      text-ink-800 placeholder:text-ink-300 transition-colors
+      focus:border-amber-400 focus-visible:ring-2 focus-visible:ring-amber-400/50;
+  }
+  .input-label {
+    @apply block text-xs font-semibold uppercase tracking-wide text-ink-400 mb-1.5;
+  }
+  .input-error {
+    @apply text-xs text-coral-500 mt-1;
+  }
+
+  .badge {
+    @apply inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-medium;
+  }
+}

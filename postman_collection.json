@@ -1,0 +1,491 @@
+{
+  "info": {
+    "name": "Trello Clone API",
+    "description": "Complete REST API collection for the Trello Clone backend — auth, workspaces, boards, columns, tasks, notifications, and admin user management.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_postman_id": "b3f1a2c0-1e2d-4a5b-9c3d-trelloclone0001"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [{ "key": "token", "value": "{{accessToken}}", "type": "string" }]
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:5000/api/v1" },
+    { "key": "accessToken", "value": "" },
+    { "key": "workspaceId", "value": "" },
+    { "key": "boardId", "value": "" },
+    { "key": "columnId", "value": "" },
+    { "key": "taskId", "value": "" },
+    { "key": "notificationId", "value": "" },
+    { "key": "userId", "value": "" },
+    { "key": "resetToken", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "Auth",
+      "item": [
+        {
+          "name": "Register",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/auth/register",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Jane Doe\",\n  \"email\": \"jane@example.com\",\n  \"password\": \"Password123\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Login",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "  const data = pm.response.json();",
+                  "  pm.collectionVariables.set('accessToken', data.data.accessToken);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/auth/login",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"jane@example.com\",\n  \"password\": \"Password123\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Get Current User",
+          "request": { "method": "GET", "url": "{{baseUrl}}/auth/me" }
+        },
+        {
+          "name": "Refresh Token",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "  const data = pm.response.json();",
+                  "  pm.collectionVariables.set('accessToken', data.data.accessToken);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": { "method": "POST", "url": "{{baseUrl}}/auth/refresh-token" }
+        },
+        {
+          "name": "Forgot Password",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/auth/forgot-password",
+            "body": { "mode": "raw", "raw": "{\n  \"email\": \"jane@example.com\"\n}" }
+          }
+        },
+        {
+          "name": "Reset Password",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/auth/reset-password/{{resetToken}}",
+            "body": { "mode": "raw", "raw": "{\n  \"password\": \"NewPassword123\"\n}" }
+          }
+        },
+        {
+          "name": "Change Password",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/auth/change-password",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"currentPassword\": \"Password123\",\n  \"newPassword\": \"NewPassword123\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Logout",
+          "request": { "method": "POST", "url": "{{baseUrl}}/auth/logout" }
+        },
+        {
+          "name": "Logout All Devices",
+          "request": { "method": "POST", "url": "{{baseUrl}}/auth/logout-all" }
+        }
+      ]
+    },
+    {
+      "name": "Users",
+      "item": [
+        {
+          "name": "Get My Profile",
+          "request": { "method": "GET", "url": "{{baseUrl}}/users/me" }
+        },
+        {
+          "name": "Update My Profile",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/users/me",
+            "body": { "mode": "raw", "raw": "{\n  \"name\": \"Jane D.\"\n}" }
+          }
+        },
+        {
+          "name": "Search Users by Email",
+          "request": { "method": "GET", "url": "{{baseUrl}}/users/search?email=jane" }
+        },
+        {
+          "name": "Deactivate My Account",
+          "request": { "method": "DELETE", "url": "{{baseUrl}}/users/me" }
+        },
+        {
+          "name": "[Admin] List Users",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/users?page=1&limit=20&sortBy=createdAt&order=desc"
+          }
+        },
+        {
+          "name": "[Admin] Change User Role",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/users/{{userId}}/role",
+            "body": { "mode": "raw", "raw": "{\n  \"role\": \"Admin\"\n}" }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Workspaces",
+      "item": [
+        {
+          "name": "Create Workspace",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "  const data = pm.response.json();",
+                  "  pm.collectionVariables.set('workspaceId', data.data.workspace._id);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/workspaces",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"My Workspace\",\n  \"description\": \"Team workspace\"\n}"
+            }
+          }
+        },
+        {
+          "name": "List My Workspaces",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/workspaces?search=&sortBy=createdAt&order=desc&page=1&limit=20"
+          }
+        },
+        {
+          "name": "Get Workspace by ID",
+          "request": { "method": "GET", "url": "{{baseUrl}}/workspaces/{{workspaceId}}" }
+        },
+        {
+          "name": "Update Workspace",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/workspaces/{{workspaceId}}",
+            "body": { "mode": "raw", "raw": "{\n  \"title\": \"Renamed Workspace\"\n}" }
+          }
+        },
+        {
+          "name": "Add Workspace Member",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/workspaces/{{workspaceId}}/members",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"teammate@example.com\",\n  \"role\": \"member\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Remove Workspace Member",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/workspaces/{{workspaceId}}/members/{{userId}}"
+          }
+        },
+        {
+          "name": "Delete Workspace",
+          "request": { "method": "DELETE", "url": "{{baseUrl}}/workspaces/{{workspaceId}}" }
+        }
+      ]
+    },
+    {
+      "name": "Boards",
+      "item": [
+        {
+          "name": "Create Board",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "  const data = pm.response.json();",
+                  "  pm.collectionVariables.set('boardId', data.data.board._id);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/boards",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Product Roadmap\",\n  \"workspaceId\": \"{{workspaceId}}\",\n  \"background\": \"#252c56\"\n}"
+            }
+          }
+        },
+        {
+          "name": "List Boards in Workspace",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/boards/workspace/{{workspaceId}}?page=1&limit=20&sortBy=createdAt&order=desc"
+          }
+        },
+        {
+          "name": "Get Board by ID",
+          "request": { "method": "GET", "url": "{{baseUrl}}/boards/{{boardId}}" }
+        },
+        {
+          "name": "Get Board Full Details (columns + tasks)",
+          "request": { "method": "GET", "url": "{{baseUrl}}/boards/{{boardId}}/full" }
+        },
+        {
+          "name": "Update Board",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/boards/{{boardId}}",
+            "body": { "mode": "raw", "raw": "{\n  \"title\": \"Q3 Roadmap\"\n}" }
+          }
+        },
+        {
+          "name": "Add Board Member",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/boards/{{boardId}}/members",
+            "body": { "mode": "raw", "raw": "{\n  \"email\": \"teammate@example.com\"\n}" }
+          }
+        },
+        {
+          "name": "Delete Board",
+          "request": { "method": "DELETE", "url": "{{baseUrl}}/boards/{{boardId}}" }
+        }
+      ]
+    },
+    {
+      "name": "Columns",
+      "item": [
+        {
+          "name": "Create Column",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "  const data = pm.response.json();",
+                  "  pm.collectionVariables.set('columnId', data.data.column._id);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/columns",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"In Review\",\n  \"boardId\": \"{{boardId}}\"\n}"
+            }
+          }
+        },
+        {
+          "name": "List Columns for Board",
+          "request": { "method": "GET", "url": "{{baseUrl}}/columns/board/{{boardId}}" }
+        },
+        {
+          "name": "Update Column",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/columns/{{columnId}}",
+            "body": { "mode": "raw", "raw": "{\n  \"title\": \"Code Review\"\n}" }
+          }
+        },
+        {
+          "name": "Reorder Columns",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/columns/reorder",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"boardId\": \"{{boardId}}\",\n  \"orderedColumnIds\": [\"{{columnId}}\"]\n}"
+            }
+          }
+        },
+        {
+          "name": "Delete Column",
+          "request": { "method": "DELETE", "url": "{{baseUrl}}/columns/{{columnId}}" }
+        }
+      ]
+    },
+    {
+      "name": "Tasks",
+      "item": [
+        {
+          "name": "Create Task",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "  const data = pm.response.json();",
+                  "  pm.collectionVariables.set('taskId', data.data.task._id);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/tasks",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Design the login screen\",\n  \"priority\": \"high\",\n  \"columnId\": \"{{columnId}}\",\n  \"boardId\": \"{{boardId}}\",\n  \"dueDate\": \"2026-08-01T00:00:00.000Z\"\n}"
+            }
+          }
+        },
+        {
+          "name": "List Tasks in Column",
+          "request": { "method": "GET", "url": "{{baseUrl}}/tasks/column/{{columnId}}" }
+        },
+        {
+          "name": "Search/Filter Tasks in Board",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/tasks/board/{{boardId}}/search?search=login&priority=high&sortBy=dueDate&order=asc&page=1&limit=20"
+          }
+        },
+        {
+          "name": "Get Task by ID",
+          "request": { "method": "GET", "url": "{{baseUrl}}/tasks/{{taskId}}" }
+        },
+        {
+          "name": "Update Task",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/tasks/{{taskId}}",
+            "body": { "mode": "raw", "raw": "{\n  \"priority\": \"urgent\"\n}" }
+          }
+        },
+        {
+          "name": "Move Task (Drag & Drop)",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/tasks/{{taskId}}/move",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"sourceColumnId\": \"{{columnId}}\",\n  \"destinationColumnId\": \"{{columnId}}\",\n  \"destinationIndex\": 0\n}"
+            }
+          }
+        },
+        {
+          "name": "Reorder Tasks in Column",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/tasks/reorder",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"columnId\": \"{{columnId}}\",\n  \"orderedTaskIds\": [\"{{taskId}}\"]\n}"
+            }
+          }
+        },
+        {
+          "name": "Add Comment",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/tasks/{{taskId}}/comments",
+            "body": { "mode": "raw", "raw": "{\n  \"text\": \"Looks good, ship it!\"\n}" }
+          }
+        },
+        {
+          "name": "Delete Task",
+          "request": { "method": "DELETE", "url": "{{baseUrl}}/tasks/{{taskId}}" }
+        }
+      ]
+    },
+    {
+      "name": "Notifications",
+      "item": [
+        {
+          "name": "List Notifications",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/notifications?page=1&limit=20&unreadOnly=false"
+          }
+        },
+        {
+          "name": "Mark Notification as Read",
+          "request": { "method": "PATCH", "url": "{{baseUrl}}/notifications/{{notificationId}}/read" }
+        },
+        {
+          "name": "Mark All Notifications as Read",
+          "request": { "method": "PATCH", "url": "{{baseUrl}}/notifications/read-all" }
+        },
+        {
+          "name": "Delete Notification",
+          "request": { "method": "DELETE", "url": "{{baseUrl}}/notifications/{{notificationId}}" }
+        }
+      ]
+    },
+    {
+      "name": "Health",
+      "item": [
+        {
+          "name": "Health Check",
+          "request": { "method": "GET", "url": "{{baseUrl}}/health", "auth": { "type": "noauth" } }
+        }
+      ]
+    }
+  ]
+}

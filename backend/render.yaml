@@ -1,0 +1,58 @@
+services:
+  - type: web
+    name: trello-clone-backend
+    runtime: node
+    plan: free
+    region: oregon
+    rootDir: backend
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /api/v1/health
+    autoDeploy: true
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: PORT
+        value: 5000
+      - key: CLIENT_URL
+        sync: false
+      - key: MONGO_URI
+        sync: false
+      - key: JWT_ACCESS_SECRET
+        generateValue: true
+      - key: JWT_ACCESS_EXPIRES_IN
+        value: 15m
+      - key: JWT_REFRESH_SECRET
+        generateValue: true
+      - key: JWT_REFRESH_EXPIRES_IN
+        value: 7d
+      - key: JWT_REFRESH_COOKIE_EXPIRES_IN_DAYS
+        value: 7
+      - key: BCRYPT_SALT_ROUNDS
+        value: 12
+      - key: SMTP_HOST
+        sync: false
+      - key: SMTP_PORT
+        value: 587
+      - key: SMTP_SECURE
+        value: false
+      - key: SMTP_USER
+        sync: false
+      - key: SMTP_PASS
+        sync: false
+      - key: EMAIL_FROM
+        sync: false
+      - key: RATE_LIMIT_WINDOW_MS
+        value: 900000
+      - key: RATE_LIMIT_MAX
+        value: 300
+      - key: LOG_LEVEL
+        value: info
+      - key: DUE_DATE_REMINDER_CRON
+        value: "0 * * * *"
+      - key: DUE_DATE_REMINDER_WINDOW_HOURS
+        value: 24
+      - key: PAGINATION_DEFAULT_LIMIT
+        value: 20
+      - key: PAGINATION_MAX_LIMIT
+        value: 100
